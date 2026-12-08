@@ -1,0 +1,96 @@
+diff --git a/esp32/components/muse/muse_voice.c b/esp32/components/muse/muse_voice.c
+index c2e6c38..c685903 100644
+--- a/esp32/components/muse/muse_voice.c
++++ b/esp32/components/muse/muse_voice.c
+@@ -2836,6 +2836,28 @@ static void voice_task(void *arg)
+         s_face_pending = -1;
+ #endif
+         muse_wifi_power(MUSE_WIFI_FULL);
++#if CONFIG_MUSE_WAKEWORD_STARTS_CALL
++        /* Hands-free call (local patch, off by default): "Hey Muse" opens a
++         * live call, as a tap of the talk button does, instead of recording
++         * a voice note. Only a fresh wake (not one that interrupted a reply),
++         * only on tap-to-call boards (!ptt), and only when a call can start
++         * now; otherwise it falls through to the stock voice note below.
++         * The wake's seeded audio (the phrase itself) is dropped, not sent:
++         * the call starts clean. The glue closes its hands-free capture, and
++         * run_call() pauses the detector for the whole call and re-arms it
++         * (clearing pre-roll) when the call ends, as for a tapped call. A
++         * synthetic edge carries the current input epoch, so run_call()'s
++         * epoch check holds; the next real press hangs up. */
++        if (synthetic && !pending_down && !ptt && muse_voice_call_ready()) {
++            s_seed_frames = 0;
++            muse_wakeword_turn_ended();
++            muse_mic_ring_set(false);
++            ESP_LOGI(TAG, "wake word: starting a live call");
++            run_call(false, 0);
++            pre_reset();
++            continue;
++        }
++#endif
+ #if CONFIG_MUSE_REALTIME_VOICE
+         if (ptt && !synthetic) {   /* a wake word turn is a voice note, not a call */
+             pending_down = false;
+diff --git a/esp32/components/muse_wakeword/Kconfig b/esp32/components/muse_wakeword/Kconfig
+index 5494493..99101dc 100644
+--- a/esp32/components/muse_wakeword/Kconfig
++++ b/esp32/components/muse_wakeword/Kconfig
+@@ -99,6 +99,17 @@ menu "Muse wake word"
+             bool "Energy (audio level, no model)"
+     endchoice
+ 
++    config MUSE_WAKEWORD_STARTS_CALL
++        bool "The wake word starts a live voice call instead of a voice note"
++        depends on MUSE_WAKEWORD_ENABLE && MUSE_REALTIME_VOICE
++        default n
++        help
++            Local patch. With this on, "Hey Muse" opens a live call (the
++            same call a tap of the talk button starts) when one can start;
++            if it can't (Muse out of reach), the wake is the usual voice
++            note. The detector is paused for the call and listens again
++            once the call has ended. Press the talk button to hang up.
++
+     config MUSE_WAKEWORD_START_TIMEOUT_MS
+         int "No speech after a wake cancels the turn (ms)"
+         default 2500
+diff --git a/esp32/devices/sdkconfig.muse-aipi-handsfree b/esp32/devices/sdkconfig.muse-aipi-handsfree
+new file mode 100644
+index 0000000..e513d38
+--- /dev/null
++++ b/esp32/devices/sdkconfig.muse-aipi-handsfree
+@@ -0,0 +1,20 @@
++# Local overlay (not upstream): hands-free live calls on the AIPI Lite.
++# Load last, after sdkconfig.muse, sdkconfig.muse-aipi and
++# sdkconfig.muse-wakeword:
++#   MUSE_WAKEWORD=1 MUSE_HANDSFREE=1 tools/muse/board.sh build aipi
++# Untested on hardware.
++
++# Live voice calls: tap the talk (right) button to call, press again to hang
++# up; holding still sends a voice note.
++CONFIG_MUSE_REALTIME_VOICE=y
++# "Hey Muse" starts that call instead of a voice note (local patch).
++CONFIG_MUSE_WAKEWORD_STARTS_CALL=y
++# Long calls: hang up after 5 quiet minutes (the server may enforce less),
++# and at 2 hours (the option's maximum).
++CONFIG_MUSE_REALTIME_VOICE_IDLE_S=300
++CONFIG_MUSE_REALTIME_VOICE_MAX_S=7200
++# Muse says hello when the call is up, so a hands-free start is audible.
++CONFIG_MUSE_REALTIME_VOICE_GREETING=y
++# Software echo cancellation stays off: docs/software-aec.md wants the
++# board's speaker reference delay and self-interruption measured first.
++# The mic is shut while Muse talks (take turns).
+diff --git a/esp32/tools/muse/board.sh b/esp32/tools/muse/board.sh
+index c9b40e4..69f7a5b 100755
+--- a/esp32/tools/muse/board.sh
++++ b/esp32/tools/muse/board.sh
+@@ -158,6 +158,10 @@ fi
+ if [ -n "${MUSE_WAKEWORD:-}" ]; then
+     B=$B-wakeword; defaults="$defaults;devices/sdkconfig.muse-wakeword"
+ fi
++if [ -n "${MUSE_HANDSFREE:-}" ]; then   # local: devices/sdkconfig.muse-<profile>-handsfree, after the wake word's
++    [ -f "devices/sdkconfig.muse-$profile-handsfree" ] || { echo "no handsfree overlay for $board" >&2; exit 1; }
++    B=$B-handsfree; defaults="$defaults;devices/sdkconfig.muse-$profile-handsfree"
++fi
+ if [ -n "${MUSE_HID:-}" ]; then
+     B=$B-hid; defaults="$defaults;devices/sdkconfig.muse-hid"
+ fi

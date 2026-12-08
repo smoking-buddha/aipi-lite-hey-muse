@@ -1,0 +1,10 @@
+AIPI Lite hands-free Muse build
+
+This project redistributes a compiled build of Meta's open-source Muse Gadget SDK
+(https://github.com/facebookincubator/muse-gadget-sdk), base commit
+4420b987bd4281ed007172ad328f53ffcd69f8a4, licensed under the Apache License 2.0
+(see LICENSE). The only source change is handsfree.patch plus build settings
+listed in README.md.
+
+"Hey Muse" wake-word detection is Meta's own optional feature in that SDK.
+This project is not affiliated with, sponsored by, or endorsed by Meta or AIPI.
