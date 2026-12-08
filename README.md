@@ -1,17 +1,21 @@
-# Hands-free "Hey Muse" for AIPI Lite
+# AIPI Lite "Hey Muse" hands-free firmware: wake word and live voice calls with Meta Muse
 
-An unofficial firmware build that turns an AIPI Lite into a hands-free Muse device:
-say **"Hey Muse"** or tap the button to start a live voice call, instead of holding
-the button for every message.
+An unofficial firmware build that turns an **AIPI Lite** (ESP32-S3 AI voice gadget) into a
+hands-free **Meta Muse** device: say **"Hey Muse"** or tap the button to start a live voice
+call, instead of holding the button for every message.
 
 It is Meta's open-source [Muse Gadget SDK](https://github.com/facebookincubator/muse-gadget-sdk)
 firmware, compiled for the AIPI Lite with live calls and the wake word switched on,
-plus one small patch so the wake word starts a call.
+plus one small patch so the wake word starts a call. This page is a full step-by-step guide:
+installing Muse on AIPI Lite, installing Python and esptool, backing up, flashing, turning on
+the wake word, adding a phone hotspot, and going back to the stock AIPI (XDC) firmware.
+
+**Looking for AIPI Lite EVO?** This build is for the AIPI Lite only. See the [FAQ](#faq).
 
 > **Read this first**
 >
 > - **Unofficial.** Not made, supported or endorsed by Meta or AIPI. No warranty of any kind.
-> - **You can brick or wipe your device.** Flashing is at your own risk. Take the backup in Step 4 before anything else.
+> - **You can brick or wipe your device.** Flashing is at your own risk. Take the backup in Step 5 before anything else.
 > - **Warranty.** AIPI's warranty statement covers Muse installed from AIPI's own site. Assume it does not cover this build.
 > - **AIPI Lite only.** Not built or tested for AIPI Lite EVO or any other device.
 > - **No over-the-air updates.** This build stays as it is until you flash something else.
@@ -185,7 +189,7 @@ The password is sent only to your device over the USB cable. Your typing is visi
 python -m serial.tools.miniterm COMx 115200 -e
 ```
 
-Type `>sdk_token=` followed by your token and press Enter. Wait for `@sdk_token ok`, then press Ctrl+] to quit.
+Type `>sdk_token` then an equals sign, then your token, with no spaces, and press Enter. Wait for `@sdk_token ok`, then press Ctrl+] to quit.
 Every command must start with `>`. Without it, each letter you type acts as a button press on the device.
 
 ## Going back
@@ -202,6 +206,35 @@ Every command must start with `>`. Without it, each letter you type acts as a bu
 
 Not with a setting. The wake word is a trained listening model built into the firmware, and this build
 only contains "Hey Muse". Another phrase means training a new model and rebuilding the firmware.
+
+## FAQ
+
+**Does the AIPI Lite have a wake word?**
+On AIPI's own XDC system the wake word is "computer". AIPI's official Muse build has no wake word; you hold the button to talk. This build adds "Hey Muse".
+
+**Can I talk to Muse on an AIPI Lite without holding the button?**
+Yes, that is what this build is for. "Hey Muse" or one tap starts a live voice call.
+
+**Does this work on the AIPI Lite EVO?**
+Not tested and not supported. The firmware was compiled for the AIPI Lite board only. AIPI's official installer at muse.aipi.com supports both models, so EVO owners can use that. Please do not flash these files on an EVO.
+
+**What chip is inside the AIPI Lite?**
+The unit tested here reports an ESP32-S3 with 16 MB flash and 8 MB PSRAM, which is why standard `esptool` works.
+
+**How do I connect an AIPI Lite to a phone hotspot or a second Wi-Fi?**
+See [Adding another Wi-Fi network](#adding-another-wi-fi-network-phone-hotspot). The `add-wifi.py` helper does it over USB.
+
+**How do I go back to the original AIPI firmware?**
+See [Going back](#going-back).
+
+**Can I use a custom wake word such as "Hey Jarvis" or "Hey Computer"?**
+Not with this build. See [Can I change the wake word?](#can-i-change-the-wake-word)
+
+**Does it speak replies out loud?**
+During a live call, yes. Voice-note replies follow your Muse voice setup, as in the official build.
+
+**Is this safe?**
+It worked on one device. Flashing always carries risk, which is why the backup step comes first.
 
 ## What is in this repository
 
@@ -236,3 +269,7 @@ voided warranties, account problems or any other loss. This is an independent ho
 affiliated with, sponsored by or endorsed by Meta or AIPI. Muse, Meta and AIPI are trademarks of their
 respective owners. Do not use it in any way that breaks the Muse Gadget SDK Terms or the terms of your
 Muse account.
+
+---
+
+*Keywords: AIPI Lite firmware, AIPI Lite Muse, AIPI Lite wake word, AIPI Lite Hey Muse, AIPI Lite hands-free, AIPI Lite hack, AIPI Lite custom firmware, AIPI Lite esptool flash, AIPI Lite ESP32-S3, AIPI Lite hotspot Wi-Fi, AIPI Lite EVO, AIPI XDC, Meta Muse gadget, Muse Gadget SDK, Muse live call.*
