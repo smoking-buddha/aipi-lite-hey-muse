@@ -35,7 +35,7 @@ Tested on **one** AIPI Lite that was already running AIPI's official Muse build.
 | Adding a second Wi-Fi network (phone hotspot) | Confirmed |
 | Tap the button to start a live call | Confirmed |
 | "Hey Muse" starts a live call | Confirmed |
-| Hold the button for a voice note | **Not yet confirmed** |
+| Hold the button for a voice note | Confirmed |
 
 One device is a small sample. Treat this build as experimental. Reports are welcome in Issues.
 
